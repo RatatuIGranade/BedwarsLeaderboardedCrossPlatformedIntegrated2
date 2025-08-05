@@ -1,0 +1,139 @@
+
+{% extends "base.html" %}
+
+{% block title %}Управление репутацией - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="admin-header p-4 mb-4">
+        <h1 class="display-4 mb-0">
+            <i class="fas fa-star text-warning me-3"></i>
+            Управление репутацией
+        </h1>
+    </div>
+
+    <div class="row">
+        <!-- Reputation Management -->
+        <div class="col-md-8">
+            <div class="admin-form-card mb-4">
+                <h3 class="section-title">
+                    <i class="fas fa-edit me-2"></i>Изменить репутацию
+                </h3>
+                
+                <form method="POST" class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Игрок</label>
+                        <select name="player_id" class="form-select" required>
+                            <option value="">Выберите игрока</option>
+                            {% for player in players %}
+                            <option value="{{ player.id }}">
+                                {{ player.nickname }} ({{ player.reputation }} реп.)
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-3">
+                        <label class="form-label">Изменение</label>
+                        <input type="number" name="change_amount" class="form-control" 
+                               placeholder="±100" required>
+                    </div>
+                    
+                    <div class="col-md-5">
+                        <label class="form-label">Причина</label>
+                        <input type="text" name="reason" class="form-control" 
+                               placeholder="Причина изменения" required>
+                    </div>
+                    
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-warning">
+                            <i class="fas fa-save me-2"></i>Изменить репутацию
+                        </button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Give Booster -->
+            <div class="admin-form-card">
+                <h3 class="section-title">
+                    <i class="fas fa-rocket me-2"></i>Выдать бустер
+                </h3>
+                
+                <form method="POST" action="{{ url_for('give_booster') }}" class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label">Игрок</label>
+                        <select name="player_id" class="form-select" required>
+                            <option value="">Выберите игрока</option>
+                            {% for player in players %}
+                            <option value="{{ player.id }}">{{ player.nickname }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-3">
+                        <label class="form-label">Тип бустера</label>
+                        <select name="booster_type" class="form-select" required>
+                            <option value="experience">Опыт</option>
+                            <option value="reputation">Репутация</option>
+                            <option value="coins">Койны</option>
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-2">
+                        <label class="form-label">Множитель</label>
+                        <select name="multiplier" class="form-select" required>
+                            <option value="1.5">x1.5</option>
+                            <option value="2.0" selected>x2.0</option>
+                            <option value="3.0">x3.0</option>
+                            <option value="5.0">x5.0</option>
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-2">
+                        <label class="form-label">Время (мин)</label>
+                        <input type="number" name="duration" class="form-control" 
+                               value="60" min="1" max="1440" required>
+                    </div>
+                    
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-gift me-2"></i>Выдать
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Recent Changes -->
+        <div class="col-md-4">
+            <div class="admin-form-card">
+                <h3 class="section-title">
+                    <i class="fas fa-history me-2"></i>Последние изменения
+                </h3>
+                
+                {% if recent_logs %}
+                <div class="list-group list-group-flush">
+                    {% for log in recent_logs %}
+                    <div class="list-group-item bg-transparent border-secondary">
+                        <div class="d-flex justify-content-between">
+                            <strong>{{ log.player.nickname }}</strong>
+                            <span class="{% if log.change_amount > 0 %}text-success{% else %}text-danger{% endif %}">
+                                {% if log.change_amount > 0 %}+{% endif %}{{ log.change_amount }}
+                            </span>
+                        </div>
+                        <small class="text-muted">{{ log.reason }}</small><br>
+                        <small class="text-muted">
+                            {{ log.created_at.strftime('%d.%m.%Y %H:%M') }}
+                            {% if log.given_by %}by {{ log.given_by }}{% endif %}
+                        </small>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted">Изменений пока нет</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
